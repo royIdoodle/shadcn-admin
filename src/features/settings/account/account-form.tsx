@@ -29,6 +29,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { DatePicker } from '@/components/date-picker'
+import { chinaCities } from '@/lib/china-cities'
 
 const languages = [
   { label: 'English', value: 'en' },
@@ -49,6 +50,9 @@ const accountFormSchema = z.object({
     .min(2, 'Name must be at least 2 characters.')
     .max(30, 'Name must not be longer than 30 characters.'),
   dob: z.date('Please select your date of birth.'),
+  province: z.string('Please select a province.'),
+  city: z.string('Please select a city.'),
+  district: z.string('Please select a district.'),
   language: z.string('Please select a language.'),
 })
 
@@ -57,6 +61,9 @@ type AccountFormValues = z.infer<typeof accountFormSchema>
 // This can come from your database or API.
 const defaultValues: Partial<AccountFormValues> = {
   name: '',
+  province: '',
+  city: '',
+  district: '',
 }
 
 export function AccountForm() {
@@ -68,6 +75,16 @@ export function AccountForm() {
   function onSubmit(data: AccountFormValues) {
     showSubmittedData(data)
   }
+
+  // Watch form values for province and city
+  const provinceValue = form.watch('province')
+  const cityValue = form.watch('city')
+
+  // Get city options based on selected province
+  const cityOptions = provinceValue ? Object.keys(chinaCities[provinceValue]) : []
+
+  // Get district options based on selected province and city
+  const districtOptions = provinceValue && cityValue ? chinaCities[provinceValue][cityValue] : []
 
   return (
     <Form {...form}>
@@ -86,9 +103,197 @@ export function AccountForm() {
                 emails.
               </FormDescription>
               <FormMessage />
-            </FormItem>
-          )}
-        />
+              </FormItem>
+            )}
+          />
+          
+          {/* Province Select */}
+          <FormField
+            control={form.control}
+            name='province'
+            render={({ field }) => (
+              <FormItem className='flex flex-col'>
+                <FormLabel>Province</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant='outline'
+                        role='combobox'
+                        className={cn(
+                          'w-[200px] justify-between',
+                          !field.value && 'text-muted-foreground'
+                        )}
+                      >
+                        {field.value || 'Select province'}
+                        <CaretSortIcon className='ms-2 h-4 w-4 shrink-0 opacity-50' />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className='w-[200px] p-0'>
+                    <Command>
+                      <CommandInput placeholder='Search province...' />
+                      <CommandEmpty>No province found.</CommandEmpty>
+                      <CommandGroup>
+                        <CommandList>
+                          {Object.keys(chinaCities).map((province) => (
+                            <CommandItem
+                              value={province}
+                              key={province}
+                              onSelect={() => {
+                                form.setValue('province', province)
+                                // Reset city and district when province changes
+                                form.setValue('city', '')
+                                form.setValue('district', '')
+                              }}
+                            >
+                              <CheckIcon
+                                className={cn(
+                                  'size-4',
+                                  province === field.value
+                                    ? 'opacity-100'
+                                    : 'opacity-0'
+                                )}
+                              />
+                              {province}
+                            </CommandItem>
+                          ))}
+                        </CommandList>
+                      </CommandGroup>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                <FormDescription>
+                  Select your province.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          {/* City Select */}
+          <FormField
+            control={form.control}
+            name='city'
+            render={({ field }) => (
+              <FormItem className='flex flex-col'>
+                <FormLabel>City</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant='outline'
+                        role='combobox'
+                        className={cn(
+                          'w-[200px] justify-between',
+                          !field.value && 'text-muted-foreground'
+                        )}
+                        disabled={!provinceValue}
+                      >
+                        {field.value || 'Select city'}
+                        <CaretSortIcon className='ms-2 h-4 w-4 shrink-0 opacity-50' />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className='w-[200px] p-0'>
+                    <Command>
+                      <CommandInput placeholder='Search city...' />
+                      <CommandEmpty>No city found.</CommandEmpty>
+                      <CommandGroup>
+                        <CommandList>
+                          {cityOptions.map((city) => (
+                            <CommandItem
+                              value={city}
+                              key={city}
+                              onSelect={() => {
+                                form.setValue('city', city)
+                                // Reset district when city changes
+                                form.setValue('district', '')
+                              }}
+                            >
+                              <CheckIcon
+                                className={cn(
+                                  'size-4',
+                                  city === field.value
+                                    ? 'opacity-100'
+                                    : 'opacity-0'
+                                )}
+                              />
+                              {city}
+                            </CommandItem>
+                          ))}
+                        </CommandList>
+                      </CommandGroup>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                <FormDescription>
+                  Select your city.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          {/* District Select */}
+          <FormField
+            control={form.control}
+            name='district'
+            render={({ field }) => (
+              <FormItem className='flex flex-col'>
+                <FormLabel>District</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant='outline'
+                        role='combobox'
+                        className={cn(
+                          'w-[200px] justify-between',
+                          !field.value && 'text-muted-foreground'
+                        )}
+                        disabled={!cityValue}
+                      >
+                        {field.value || 'Select district'}
+                        <CaretSortIcon className='ms-2 h-4 w-4 shrink-0 opacity-50' />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className='w-[200px] p-0'>
+                    <Command>
+                      <CommandInput placeholder='Search district...' />
+                      <CommandEmpty>No district found.</CommandEmpty>
+                      <CommandGroup>
+                        <CommandList>
+                          {districtOptions.map((district) => (
+                            <CommandItem
+                              value={district}
+                              key={district}
+                              onSelect={() => form.setValue('district', district)}
+                            >
+                              <CheckIcon
+                                className={cn(
+                                  'size-4',
+                                  district === field.value
+                                    ? 'opacity-100'
+                                    : 'opacity-0'
+                                )}
+                              />
+                              {district}
+                            </CommandItem>
+                          ))}
+                        </CommandList>
+                      </CommandGroup>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                <FormDescription>
+                  Select your district.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         <FormField
           control={form.control}
           name='dob'
