@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { CitySelector } from './components/city-selector'
 import {
   Command,
   CommandEmpty,
@@ -50,15 +51,23 @@ const accountFormSchema = z.object({
     .max(30, 'Name must not be longer than 30 characters.'),
   dob: z.date('Please select your date of birth.'),
   language: z.string('Please select a language.'),
+  province: z.string().optional(),
+  city: z.string().optional(),
+  district: z.string().optional(),
 })
 
 type AccountFormValues = z.infer<typeof accountFormSchema>
 
 // This can come from your database or API.
+// 修改defaultValues部分，从localStorage获取保存的数据
 const defaultValues: Partial<AccountFormValues> = {
   name: '',
+  province: localStorage.getItem('userProvince') || '',
+  city: localStorage.getItem('userCity') || '',
+  district: localStorage.getItem('userDistrict') || '',
 }
 
+// 修改onSubmit函数，保存数据到localStorage
 export function AccountForm() {
   const form = useForm<AccountFormValues>({
     resolver: zodResolver(accountFormSchema),
@@ -66,6 +75,12 @@ export function AccountForm() {
   })
 
   function onSubmit(data: AccountFormValues) {
+    // 保存数据到localStorage，模拟后端保存
+    localStorage.setItem('userProvince', data.province || '')
+    localStorage.setItem('userCity', data.city || '')
+    localStorage.setItem('userDistrict', data.district || '')
+    
+    // 显示提交的数据
     showSubmittedData(data)
   }
 
@@ -164,6 +179,39 @@ export function AccountForm() {
               </FormDescription>
               <FormMessage />
             </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name='province'
+          render={({ field: provinceField }) => (
+            <FormField
+              control={form.control}
+              name='city'
+              render={({ field: cityField }) => (
+                <FormField
+                  control={form.control}
+                  name='district'
+                  render={({ field: districtField }) => (
+                    <FormItem>
+                      <FormLabel>City</FormLabel>
+                      <CitySelector
+                        province={provinceField.value || ''}
+                        city={cityField.value || ''}
+                        district={districtField.value || ''}
+                        onProvinceChange={provinceField.onChange}
+                        onCityChange={cityField.onChange}
+                        onDistrictChange={districtField.onChange}
+                      />
+                      <FormDescription>
+                        Select your location from the list of Chinese provinces, cities and districts.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+            />
           )}
         />
         <Button type='submit'>Update account</Button>
