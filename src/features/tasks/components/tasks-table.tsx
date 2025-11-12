@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { getRouteApi } from '@tanstack/react-router'
 import {
   type SortingState,
@@ -39,6 +40,7 @@ export function TasksTable({ data }: DataTableProps) {
   const [rowSelection, setRowSelection] = useState({})
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+  const tableContainerRef = useRef<HTMLDivElement>(null)
 
   // Local state management for table (uncomment to use local-only state, not synced with URL)
   // const [globalFilter, onGlobalFilterChange] = useState('')
@@ -99,6 +101,27 @@ export function TasksTable({ data }: DataTableProps) {
     onColumnFiltersChange,
   })
 
+  // Infinite scrolling for mobile
+  const isMobile = useIsMobile()
+  useEffect(() => {
+    const container = tableContainerRef.current
+    if (!container || !isMobile) return
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = container
+      // Load next page when 80% scrolled
+      if (scrollHeight - scrollTop - clientHeight < clientHeight * 0.2) {
+        const nextPage = pagination.pageIndex + 1
+        if (nextPage < table.getPageCount()) {
+          onPaginationChange({ ...pagination, pageIndex: nextPage })
+        }
+      }
+    }
+
+    container.addEventListener('scroll', handleScroll)
+    return () => container.removeEventListener('scroll', handleScroll)
+  }, [pagination, onPaginationChange, table, isMobile])
+
   const pageCount = table.getPageCount()
   useEffect(() => {
     ensurePageInRange(pageCount)
@@ -106,9 +129,10 @@ export function TasksTable({ data }: DataTableProps) {
 
   return (
     <div
+      ref={tableContainerRef}
       className={cn(
         'max-sm:has-[div[role="toolbar"]]:mb-16', // Add margin bottom to the table on mobile when the toolbar is visible
-        'flex flex-1 flex-col gap-4'
+        'flex flex-1 flex-col gap-4 overflow-auto max-h-screen top-16'
       )}
     >
       <DataTableToolbar
@@ -190,7 +214,7 @@ export function TasksTable({ data }: DataTableProps) {
           </TableBody>
         </Table>
       </div>
-      <DataTablePagination table={table} className='mt-auto' />
+      <DataTablePagination table={table} className='mt-auto max-md:hidden' />
       <DataTableBulkActions table={table} />
     </div>
   )
