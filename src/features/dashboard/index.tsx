@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfigDrawer } from '@/components/config-drawer'
+import { DebugRoleSwitcher } from '@/components/debug-role-switcher'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { TopNav } from '@/components/layout/top-nav'
@@ -28,6 +29,7 @@ export function Dashboard() {
           <Search />
           <ThemeSwitch />
           <ConfigDrawer />
+          <DebugRoleSwitcher />
           <ProfileDropdown />
         </div>
       </Header>
