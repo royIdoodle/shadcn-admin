@@ -1,6 +1,7 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { Apps } from '@/features/apps'
+import { ProtectedRoute } from '@/components/protected-route'
 
 const appsSearchSchema = z.object({
   type: z
@@ -13,5 +14,9 @@ const appsSearchSchema = z.object({
 
 export const Route = createFileRoute('/_authenticated/apps/')({
   validateSearch: appsSearchSchema,
-  component: Apps,
+  component: () => (
+    <ProtectedRoute requiredPath="/apps">
+      <Apps />
+    </ProtectedRoute>
+  ),
 })

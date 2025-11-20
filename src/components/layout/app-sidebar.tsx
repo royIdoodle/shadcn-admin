@@ -1,4 +1,6 @@
 import { useLayout } from '@/context/layout-provider'
+import { useAuthStore } from '@/stores/auth-store'
+import { getAccessibleNavItems } from '@/lib/permissions'
 import {
   Sidebar,
   SidebarContent,
@@ -14,6 +16,16 @@ import { TeamSwitcher } from './team-switcher'
 
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
+  const { currentUser } = useAuthStore()
+  
+  // 根据用户角色过滤导航项
+  const filteredNavGroups = currentUser 
+    ? sidebarData.navGroups.map(group => ({
+        ...group,
+        items: getAccessibleNavItems(currentUser.role, group.items)
+      }))
+    : sidebarData.navGroups
+    
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
       <SidebarHeader>
@@ -24,7 +36,7 @@ export function AppSidebar() {
         {/* <AppTitle /> */}
       </SidebarHeader>
       <SidebarContent>
-        {sidebarData.navGroups.map((props) => (
+        {filteredNavGroups.map((props) => (
           <NavGroup key={props.title} {...props} />
         ))}
       </SidebarContent>
