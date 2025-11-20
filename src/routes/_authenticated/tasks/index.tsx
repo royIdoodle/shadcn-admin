@@ -2,6 +2,8 @@ import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { Tasks } from '@/features/tasks'
 import { priorities, statuses } from '@/features/tasks/data/data'
+import { usePermission } from '@/hooks/use-permission'
+import { UnauthorisedError as Unauthorized } from '@/features/errors/unauthorized-error'
 
 const taskSearchSchema = z.object({
   page: z.number().optional().catch(1),
@@ -19,5 +21,11 @@ const taskSearchSchema = z.object({
 
 export const Route = createFileRoute('/_authenticated/tasks/')({
   validateSearch: taskSearchSchema,
-  component: Tasks,
+  component: () => {
+    const { hasPermission } = usePermission()
+    if (!hasPermission('/tasks')) {
+      return <Unauthorized />
+    }
+    return <Tasks />
+  },
 })

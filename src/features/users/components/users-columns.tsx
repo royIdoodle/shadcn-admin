@@ -7,8 +7,12 @@ import { LongText } from '@/components/long-text'
 import { callTypes, roles } from '../data/data'
 import { type User } from '../data/schema'
 import { DataTableRowActions } from './data-table-row-actions'
+import { usePermission } from '@/hooks/use-permission'
 
-export const usersColumns: ColumnDef<User>[] = [
+export const useUsersColumns = (): ColumnDef<User>[] => {
+  const { canDo } = usePermission()
+  
+  const columns: ColumnDef<User>[] = [
   {
     id: 'select',
     header: ({ table }) => (
@@ -129,10 +133,15 @@ export const usersColumns: ColumnDef<User>[] = [
       return value.includes(row.getValue(id))
     },
     enableSorting: false,
-    enableHiding: false,
+    // 只有管理员可以看到角色列
+    enableHiding: !canDo('assign-role'),
   },
   {
     id: 'actions',
     cell: DataTableRowActions,
   },
-]
+  ]
+  
+  return columns
+}
+

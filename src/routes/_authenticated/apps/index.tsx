@@ -1,6 +1,8 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { Apps } from '@/features/apps'
+import { usePermission } from '@/hooks/use-permission'
+import { UnauthorisedError as Unauthorized } from '@/features/errors/unauthorized-error'
 
 const appsSearchSchema = z.object({
   type: z
@@ -13,5 +15,11 @@ const appsSearchSchema = z.object({
 
 export const Route = createFileRoute('/_authenticated/apps/')({
   validateSearch: appsSearchSchema,
-  component: Apps,
+  component: () => {
+    const { hasPermission } = usePermission()
+    if (!hasPermission('/apps')) {
+      return <Unauthorized />
+    }
+    return <Apps />
+  },
 })

@@ -1,4 +1,5 @@
 import { useLayout } from '@/context/layout-provider'
+import { usePermission } from '@/hooks/use-permission'
 import {
   Sidebar,
   SidebarContent,
@@ -14,6 +15,24 @@ import { TeamSwitcher } from './team-switcher'
 
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
+  const { hasPermission } = usePermission()
+
+  // 过滤导航组和导航项
+  const filteredNavGroups = sidebarData.navGroups.map(group => {
+    const filteredItems = group.items.filter(item => {
+      // 如果有子项，过滤子项
+      if (item.items) {
+        const filteredChildren = item.items.filter(child => 
+          child.url && hasPermission(child.url)
+        )
+        return filteredChildren.length > 0
+      }
+      // 否则直接检查权限
+      return item.url && hasPermission(item.url)
+    })
+    return { ...group, items: filteredItems }
+  }).filter(group => group.items.length > 0)
+
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
       <SidebarHeader>
@@ -24,7 +43,7 @@ export function AppSidebar() {
         {/* <AppTitle /> */}
       </SidebarHeader>
       <SidebarContent>
-        {sidebarData.navGroups.map((props) => (
+        {filteredNavGroups.map((props) => (
           <NavGroup key={props.title} {...props} />
         ))}
       </SidebarContent>
