@@ -14,6 +14,7 @@ import { TopNav } from '@/components/layout/top-nav'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { RoleSwitcher } from '@/components/role-switcher'
 import { Analytics } from './components/analytics'
 import { Overview } from './components/overview'
 import { RecentSales } from './components/recent-sales'
@@ -28,6 +29,7 @@ export function Dashboard() {
           <Search />
           <ThemeSwitch />
           <ConfigDrawer />
+          <RoleSwitcher />
           <ProfileDropdown />
         </div>
       </Header>
@@ -40,6 +42,8 @@ export function Dashboard() {
             <Button>Download</Button>
           </div>
         </div>
+        
+
         <Tabs
           orientation='vertical'
           defaultValue='overview'

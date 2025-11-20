@@ -18,6 +18,24 @@ import { routeTree } from './routeTree.gen'
 // Styles
 import './styles/index.css'
 
+// 初始化默认用户（如果当前没有用户）
+const { currentUser, setCurrentUser } = useAuthStore.getState()
+if (!currentUser) {
+  const defaultUser = {
+    id: 'default-user',
+    firstName: 'Default',
+    lastName: 'User',
+    username: 'defaultuser',
+    email: 'default@example.com',
+    phoneNumber: '+1234567890',
+    role: 'admin', // 默认角色为admin，确保可以访问所有页面
+    status: 'active' as const,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }
+  setCurrentUser(defaultUser)
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
