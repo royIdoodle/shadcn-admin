@@ -78,6 +78,11 @@ export const sidebarData: SidebarData = {
           url: '/users',
           icon: Users,
         },
+          {
+            title: 'Roles',
+            url: '/_authenticated/roles',
+            icon: ShieldCheck,
+          },
         {
           title: 'Secured by Clerk',
           icon: ClerkLogo,
