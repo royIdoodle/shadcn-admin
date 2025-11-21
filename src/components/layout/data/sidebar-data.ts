@@ -1,8 +1,8 @@
 import {
+  Bug,
   Construction,
   LayoutDashboard,
   Monitor,
-  Bug,
   ListTodo,
   FileX,
   HelpCircle,
@@ -21,6 +21,7 @@ import {
   AudioWaveform,
   Command,
   GalleryVerticalEnd,
+  Shield,
 } from 'lucide-react'
 import { ClerkLogo } from '@/assets/clerk-logo'
 import { type SidebarData } from '../types'
@@ -77,6 +78,11 @@ export const sidebarData: SidebarData = {
           title: 'Users',
           url: '/users',
           icon: Users,
+        },
+        {
+          title: 'Roles',
+          url: '/roles',
+          icon: Shield,
         },
         {
           title: 'Secured by Clerk',

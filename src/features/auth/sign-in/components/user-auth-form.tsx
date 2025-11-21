@@ -19,10 +19,12 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
+import { simulateLogin } from '@/lib/auth-mock'
+import { SYSTEM_ROLES } from '@/types/rbac'
 
 const formSchema = z.object({
-  email: z.email({
-    error: (iss) => (iss.input === '' ? 'Please enter your email' : undefined),
+  email: z.string().email({
+    message: 'Please enter a valid email address',
   }),
   password: z
     .string()
@@ -59,16 +61,24 @@ export function UserAuthForm({
       success: () => {
         setIsLoading(false)
 
-        // Mock successful authentication with expiry computed at success time
-        const mockUser = {
-          accountNo: 'ACC001',
-          email: data.email,
-          role: ['user'],
-          exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
+        // Simulate RBAC login with permissions
+        const userWithPermissions = simulateLogin(data.email)
+        
+        if (!userWithPermissions) {
+          // Fallback to mock user if email not found in mock data
+          const mockUser = {
+            id: 'default',
+            accountNo: 'ACC001',
+            email: data.email,
+            roles: SYSTEM_ROLES.slice(0, 1), // Default to User role
+            permissions: SYSTEM_ROLES[3].permissions, // User permissions
+            exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
+          }
+          auth.setUser(mockUser)
+        } else {
+          auth.setUser(userWithPermissions)
         }
-
-        // Set user and access token
-        auth.setUser(mockUser)
+        
         auth.setAccessToken('mock-access-token')
 
         // Redirect to the stored location or default to dashboard
@@ -77,7 +87,7 @@ export function UserAuthForm({
 
         return `Welcome back, ${data.email}!`
       },
-      error: 'Error',
+      error: 'Invalid credentials or login failed',
     })
   }
 

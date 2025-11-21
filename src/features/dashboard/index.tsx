@@ -17,6 +17,11 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
 import { Overview } from './components/overview'
 import { RecentSales } from './components/recent-sales'
+import { RBACTestDemo } from '@/components/rbac-test-demo'
+import { RBACTestSummary } from '@/components/rbac-test-summary'
+import { RoleSwitcherDebug } from '@/components/role-switcher-debug'
+import { RoleSwitcherTest } from '@/components/role-switcher-test'
+import { AuthDebug } from '@/components/auth-debug'
 
 export function Dashboard() {
   return (
@@ -25,6 +30,7 @@ export function Dashboard() {
       <Header>
         <TopNav links={topNav} />
         <div className='ms-auto flex items-center space-x-4'>
+          <RoleSwitcherDebug />
           <Search />
           <ThemeSwitch />
           <ConfigDrawer />
@@ -58,7 +64,11 @@ export function Dashboard() {
             </TabsList>
           </div>
           <TabsContent value='overview' className='space-y-4'>
-            <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+          <AuthDebug />
+          <RBACTestSummary />
+          <RoleSwitcherTest />
+          <RBACTestDemo />
+          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
               <Card>
                 <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
                   <CardTitle className='text-sm font-medium'>
